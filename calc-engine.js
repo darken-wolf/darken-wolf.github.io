@@ -25,7 +25,7 @@ var SHAPES=[{
   {name:"حشو رف",w:"W-shelfWDed-shelfInfillDed",h:"D-shelfDDed-shelfInfillDed",n:"shelves"},
   {name:"ضهر",w:"H-backDed",h:"W-backDed",n:"1"},
   {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
- acc:[{name:"كونكتر هيكل",n:"8"},{name:"كونكتر درفة",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض المونيوم مصقول",n:"doors*(1-handleProf)"}]
+ acc:[{name:"كونكتر هيكل",n:"8"},{name:"كونكتر درفة",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
 }];
 function r2(x){return Math.round(x*100)/100}
 var SAFE=/^[\w\s+\-*\/().,<>?:=!&|]*$/;
