@@ -5,7 +5,7 @@ var SHAPES=[{
  params:{frameDed:5,doorWAdd:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
  doors:2,
  options:{
-  handle:{label:"المقبض",values:{"بلت إن خارجي":{handleDed:4}}},
+  handle:{label:"المقبض",values:{"بلت إن خارجي":{handleDed:4,handleProf:1}}},
   back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
  },
  extras:[{key:"shelves",label:"عدد الرفوف (فاضي = حسب الارتفاع: 70=1، 90=2، 80 اختار 1 أو 2)",def:"H>=85?2:1"}],
@@ -17,7 +17,8 @@ var SHAPES=[{
   {name:"عرض إطار الرف",len:"W-shelfWDed",n:"2*shelves",sec:"قطاع رف"},
   {name:"عمق إطار الرف",len:"D-shelfDDed",n:"2*shelves",sec:"قطاع رف"},
   {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors",sec:"قطاع الدرفة"},
-  {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors",sec:"قطاع الدرفة"}],
+  {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors",sec:"قطاع الدرفة"},
+  {name:"مقبض بلت إن (90°)",len:"dw",n:"doors*handleProf",sec:"قطاع مقبض بلت إن"}],
  cl:[
   {name:"جنب",w:"H-clDed",h:"D-clDed",n:"2"},
   {name:"سقف/أرضية",w:"W-clDed",h:"D-clDed",n:"2"},
