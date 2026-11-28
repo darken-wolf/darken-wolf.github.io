@@ -27,7 +27,7 @@ var SHAPES=[{
   {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
  acc:[{name:"كونكتر هيكل",n:"8"},{name:"كونكتر درفة",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
 }];
-(function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c)})();
+(function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c);var f=JSON.parse(JSON.stringify(c));f.id="upper_box_flip";f.name="علبة علوية درفة قلاب";f.acc.push({name:"دراع قلاب",n:"2"});SHAPES.push(f)})();
 function r2(x){return Math.round(x*100)/100}
 var SAFE=/^[\w\s+\-*\/().,<>?:=!&|]*$/;
 function ev(expr,vars){
