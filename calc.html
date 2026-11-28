@@ -41,7 +41,7 @@ svg{max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0;di
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v3";
+var E=window.DWCalc,LS="dw-calc-v4";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
@@ -60,7 +60,7 @@ function renderUnits(){
   for(var o in sh.options||{}){var op=sh.options[o];var cur=(u.opt&&u.opt[o])||Object.keys(op.values)[0];
    h+='<div><label>'+esc(op.label)+'</label><select onchange="updOpt('+i+',\''+o+'\',this.value)">'+Object.keys(op.values).map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></div>'}
   (sh.extras||[]).forEach(function(e){var v=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==null)?u.extra[e.key]:'';
-   h+='<div style="flex:2"><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" placeholder="مقترح: '+E.suggest(u,sh,e.key)+(u.H>75&&u.H<85?' (1 أو 2)':'')+'" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
+   h+='<div><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" placeholder="0" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
   h+='</div><button class="r" onclick="delUnit('+i+')">حذف</button></div>'});
  document.getElementById('units').innerHTML=h||'<div class="small">مفيش وحدات. اضغط + إضافة وحدة</div>';
 }

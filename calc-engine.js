@@ -1,14 +1,14 @@
 (function(root){
 var DEF={kerf:0.4,sheetW:130,sheetL:280,barL:600};
 var SHAPES=[{
- id:"upper_box",name:"دولاب علوي عادي (درفتين دبل)",
+ id:"upper_box",name:"علبة علوية درفتين",
  params:{frameDed:5,doorWAdd:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
  doors:2,
  options:{
-  handle:{label:"المقبض",values:{"بلت إن خارجي":{handleDed:4,handleProf:1}}},
+  handle:{label:"المقبض",values:{"مقبض بلت إن":{handleDed:4,handleProf:1},"مقبض ماسورة":{handleDed:2,handleProf:0}}},
   back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
  },
- extras:[{key:"shelves",label:"عدد الرفوف (فاضي = حسب الارتفاع: 70=1، 90=2، 80 اختار 1 أو 2)",def:"H>=85?2:1"}],
+ extras:[{key:"shelves",label:"عدد الرفوف",def:0}],
  derived:{dw:"(W+doorWAdd)/doors",dh:"H-handleDed"},
  al:[
   {name:"عمودي الهيكل",len:"H-frameDed",n:"4",sec:"قطاع 2.5"},
@@ -43,7 +43,7 @@ function cabinetPieces(u,shape){
  var q=+u.qty||1,vars={H:+u.H,W:+u.W,D:+u.D,qty:q,doors:shape.doors||0};
  for(var k in shape.params)vars[k]=+shape.params[k];
  (shape.extras||[]).forEach(function(e){vars[e.key]=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==""&&u.extra[e.key]!==null)?+u.extra[e.key]:(typeof e.def==="string"?ev(e.def,vars):+e.def)});
- for(var o in shape.options||{}){var vals=shape.options[o].values,ch=(u.opt&&u.opt[o])||Object.keys(vals)[0],ov=vals[ch]||{};
+ for(var o in shape.options||{}){var vals=shape.options[o].values,ch=(u.opt&&u.opt[o]&&vals[u.opt[o]]?u.opt[o]:Object.keys(vals)[0]),ov=vals[ch]||{};
   for(var kk in ov)vars[kk]=+ov[kk];
   if(u.over&&u.over[o]!==undefined&&u.over[o]!==""&&Object.keys(ov).length===1)vars[Object.keys(ov)[0]]=+u.over[o];}
  for(var d in shape.derived||{})vars[d]=r2(ev(shape.derived[d],vars));
