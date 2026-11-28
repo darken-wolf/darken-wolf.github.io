@@ -2,24 +2,26 @@
 var DEF={kerf:0.4,sheetW:130,sheetL:280,barL:600};
 var SHAPES=[{
  id:"upper_box",name:"دولاب علوي عادي (درفتين دبل)",
- params:{frameDed:5,doorWAdd:2.5,infillDed:0.5,clDed:5.5},
+ params:{frameDed:5,doorWAdd:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
  doors:2,
  options:{
   handle:{label:"المقبض",values:{"بلت إن خارجي":{handleDed:4}}},
   back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
  },
- extras:[{key:"shelves",label:"عدد الرفوف",def:1}],
+ extras:[{key:"shelves",label:"عدد الرفوف",def:0}],
  derived:{dw:"(W+doorWAdd)/doors",dh:"H-handleDed"},
  al:[
   {name:"عمودي الهيكل",len:"H-frameDed",n:"4",sec:"قطاع 2.5"},
   {name:"عرض الهيكل",len:"W-frameDed",n:"4",sec:"قطاع 2.5"},
   {name:"عمق الهيكل",len:"D-frameDed",n:"4",sec:"قطاع 2.5"},
+  {name:"عرض إطار الرف",len:"W-shelfWDed",n:"2*shelves",sec:"قطاع الرف"},
+  {name:"عمق إطار الرف",len:"D-shelfDDed",n:"2*shelves",sec:"قطاع الرف"},
   {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors",sec:"قطاع الدرفة"},
   {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors",sec:"قطاع الدرفة"}],
  cl:[
   {name:"جنب",w:"H-clDed",h:"D-clDed",n:"2"},
   {name:"سقف/أرضية",w:"W-clDed",h:"D-clDed",n:"2"},
-  {name:"رف",w:"W-clDed",h:"D-clDed",n:"shelves"},
+  {name:"حشو رف",w:"W-shelfWDed-shelfInfillDed",h:"D-shelfDDed-shelfInfillDed",n:"shelves"},
   {name:"ضهر",w:"H-backDed",h:"W-backDed",n:"1"},
   {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
  acc:[{name:"كونكتر هيكل",n:"8"},{name:"كونكتر درفة",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors"}]
