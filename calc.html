@@ -41,7 +41,7 @@ svg{max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0;di
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v5";
+var E=window.DWCalc,LS="dw-calc-v6";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
