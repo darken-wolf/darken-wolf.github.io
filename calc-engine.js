@@ -25,7 +25,7 @@ var SHAPES=[{
   {name:"حشو رف",w:"W-shelfWDed-shelfInfillDed",h:"D-shelfDDed-shelfInfillDed",n:"shelves"},
   {name:"ضهر",w:"H-backDed",h:"W-backDed",n:"1"},
   {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
- acc:[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
+ acc:[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*doors"},{name:"مفصلة عادية",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
 }];
 (function(){var b=SHAPES[0];var o={};o.handle=b.options.handle;o.door={label:"الضلفة",values:{"ضلفة عادية":{glassF:0},"درفة زجاج":{glassF:1}}};o.back=b.options.back;b.options=o;
 b.al=b.al.filter(function(p){return !/الدرفة/.test(p.name)}).concat([
@@ -35,7 +35,7 @@ b.al=b.al.filter(function(p){return !/الدرفة/.test(p.name)}).concat([
  {name:"عرض إطار دريسنج (45°)",len:"dw",n:"2*doors*glassF",sec:"قطاع دريسنج"}]);
 b.cl=b.cl.map(function(p){return p.name==="حشو درفة"?{name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors*(1-glassF)"}:p});
 b.gl=[{name:"زجاج",w:"dh-infillDed",h:"dw-infillDed",n:"doors*glassF"}];
-b.acc=[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*doors*(1-glassF)"},{name:"عضم دريسنج",n:"4*doors*glassF"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}];
+b.acc=[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*doors*(1-glassF)"},{name:"عضم دريسنج",n:"4*doors*glassF"},{name:"مفصلة عادية",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}];
 })();
 (function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c);var f=JSON.parse(JSON.stringify(c));f.id="upper_box_flip";f.name="علبة علوية درفة قلاب";var o2={};o2.handle=f.options.handle;o2.door={label:"الضلفة",values:{"ضلفة كاملة":{splitF:0,glassF:0},"ضلفة مقسومة":{splitF:1,glassF:0},"درفة زجاج":{splitF:0,glassF:1}}};o2.back=f.options.back;f.options=o2;
 f.derived.dhT="splitF*(dh*2/3)+(1-splitF)*dh";f.derived.dhB="splitF*(dh-dhT)";
@@ -51,7 +51,7 @@ f.cl=f.cl.filter(function(p){return p.name!=="حشو درفة"}).concat([
  {name:"حشو درفة",w:"dhT-infillDed",h:"dw-infillDed",n:"1-glassF"},
  {name:"حشو درفة سفلية",w:"dhB-infillDed",h:"dw-infillDed",n:"splitF*(1-glassF)"}]);
 f.gl=[{name:"زجاج",w:"dhT-infillDed",h:"dw-infillDed",n:"glassF"}];
-f.acc=[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*(1+splitF)*(1-glassF)"},{name:"عضم دريسنج",n:"4*glassF"},{name:"مفصلة عادية",n:"2"},{name:"مفصلة شريط",n:"2*splitF"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"},{name:"دراع قلاب",n:"2"}];
+f.acc=[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*(1+splitF)*(1-glassF)"},{name:"عضم دريسنج",n:"4*glassF"},{name:"مفصلة عادية",n:"2"},{name:"مفصلة شريط",n:"2*splitF"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"},{name:"دراع قلاب",n:"2"}];
 SHAPES.push(f)})();
 function r2(x){return Math.round(x*100)/100}
 var SAFE=/^[\w\s+\-*\/().,<>?:=!&|]*$/;
