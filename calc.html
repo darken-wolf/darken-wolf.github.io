@@ -41,7 +41,7 @@ svg{max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0;di
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v8";
+var E=window.DWCalc,LS="dw-calc-v10";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
@@ -117,6 +117,7 @@ function run(){
   r.alList.map(function(p){return '<tr><td>'+esc(p.sec)+'</td><td>'+esc(p.name)+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';
  h+='<div class="card"><h2>قايمة قطع الكلادينج</h2><table><tr><th>القطعة</th><th>العرض×الطول</th><th>العدد</th></tr>'+
   r.clList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';
+ if(r.glList.length)h+='<div class="card"><h2>الزجاج (خامة منفصلة)</h2><table><tr><th>القطعة</th><th>الارتفاع × العرض</th><th>العدد</th></tr>'+r.glList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';
  h+='<div class="card"><h2>الإكسسوارات</h2><table>'+Object.keys(r.acc).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+r.acc[k]+'</td></tr>'}).join('')+'</table></div>';
  h+='<div class="card"><h2>تقطيع الألوميتال</h2><div class="sv">';
  r.barGroups.forEach(function(g){g.bars.forEach(function(b,i){h+=barSVG(b,S,map,i,g.sec)})});

@@ -27,7 +27,32 @@ var SHAPES=[{
   {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
  acc:[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*doors"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
 }];
-(function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c);var f=JSON.parse(JSON.stringify(c));f.id="upper_box_flip";f.name="علبة علوية درفة قلاب";f.acc.push({name:"دراع قلاب",n:"2"});SHAPES.push(f)})();
+(function(){var b=SHAPES[0];var o={};o.handle=b.options.handle;o.door={label:"الضلفة",values:{"ضلفة عادية":{glassF:0},"درفة زجاج":{glassF:1}}};o.back=b.options.back;b.options=o;
+b.al=b.al.filter(function(p){return !/الدرفة/.test(p.name)}).concat([
+ {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"ارتفاع إطار دريسنج (45°)",len:"dh",n:"2*doors*glassF",sec:"قطاع دريسنج"},
+ {name:"عرض إطار دريسنج (45°)",len:"dw",n:"2*doors*glassF",sec:"قطاع دريسنج"}]);
+b.cl=b.cl.map(function(p){return p.name==="حشو درفة"?{name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors*(1-glassF)"}:p});
+b.gl=[{name:"زجاج",w:"dh-infillDed",h:"dw-infillDed",n:"doors*glassF"}];
+b.acc=[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*doors*(1-glassF)"},{name:"عضم دريسنج",n:"4*doors*glassF"},{name:"مفصلة",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}];
+})();
+(function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c);var f=JSON.parse(JSON.stringify(c));f.id="upper_box_flip";f.name="علبة علوية درفة قلاب";var o2={};o2.handle=f.options.handle;o2.door={label:"الضلفة",values:{"ضلفة كاملة":{splitF:0,glassF:0},"ضلفة مقسومة":{splitF:1,glassF:0},"درفة زجاج":{splitF:0,glassF:1}}};o2.back=f.options.back;f.options=o2;
+f.derived.dhT="splitF*(dh*2/3)+(1-splitF)*dh";f.derived.dhB="splitF*(dh-dhT)";
+var keep=f.al.filter(function(p){return !/الدرفة|دريسنج/.test(p.name)});
+f.al=keep.concat([
+ {name:"ارتفاع الدرفة (45°)",len:"dhT",n:"2*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"عرض الدرفة (45°)",len:"dw",n:"2*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"ارتفاع الدرفة السفلية (45°)",len:"dhB",n:"2*splitF*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"عرض الدرفة السفلية (45°)",len:"dw",n:"2*splitF*(1-glassF)",sec:"قطاع الدرفة"},
+ {name:"ارتفاع إطار دريسنج (45°)",len:"dhT",n:"2*glassF",sec:"قطاع دريسنج"},
+ {name:"عرض إطار دريسنج (45°)",len:"dw",n:"2*glassF",sec:"قطاع دريسنج"}]);
+f.cl=f.cl.filter(function(p){return p.name!=="حشو درفة"}).concat([
+ {name:"حشو درفة",w:"dhT-infillDed",h:"dw-infillDed",n:"1-glassF"},
+ {name:"حشو درفة سفلية",w:"dhB-infillDed",h:"dw-infillDed",n:"splitF*(1-glassF)"}]);
+f.gl=[{name:"زجاج",w:"dhT-infillDed",h:"dw-infillDed",n:"glassF"}];
+f.acc=[{name:"كونكتر هيكل",n:"8"},{name:"عضم دبل",n:"4*(1+splitF)*(1-glassF)"},{name:"عضم دريسنج",n:"4*glassF"},{name:"مفصلة عادية",n:"2"},{name:"مفصلة شريط",n:"2*splitF"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"},{name:"دراع قلاب",n:"2"}];
+SHAPES.push(f)})();
 function r2(x){return Math.round(x*100)/100}
 var SAFE=/^[\w\s+\-*\/().,<>?:=!&|]*$/;
 function ev(expr,vars){
@@ -48,11 +73,12 @@ function cabinetPieces(u,shape){
   for(var kk in ov)vars[kk]=+ov[kk];
   if(u.over&&u.over[o]!==undefined&&u.over[o]!==""&&Object.keys(ov).length===1)vars[Object.keys(ov)[0]]=+u.over[o];}
  for(var d in shape.derived||{})vars[d]=r2(ev(shape.derived[d],vars));
- var al=[],cl=[],acc={};
+ var al=[],cl=[],gl=[],acc={};
  (shape.al||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)al.push({name:p.name,len:r2(ev(p.len,vars)),n:n,sec:p.sec})});
  (shape.cl||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)cl.push({name:p.name,w:r2(ev(p.w,vars)),h:r2(ev(p.h,vars)),n:n})});
+ (shape.gl||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)gl.push({name:p.name,w:r2(ev(p.w,vars)),h:r2(ev(p.h,vars)),n:n})});
  (shape.acc||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)acc[p.name]=(acc[p.name]||0)+n});
- return {al:al,cl:cl,acc:acc,vars:vars};
+ return {al:al,cl:cl,gl:gl,acc:acc,vars:vars};
 }
 function packBars(items,S){ // items {len,label}
  var bars=[],L=S.barL,k=S.kerf;
@@ -102,10 +128,10 @@ function packSheets(pieces,S){
 }
 function calc(units,S,shapes){
  shapes=shapes||SHAPES;
- var al=[],cl=[],acc={};
+ var al=[],cl=[],gl=[],acc={};
  units.forEach(function(u){
   var sh=findShape(shapes,u.shape)||shapes[0];var c=cabinetPieces(u,sh);
-  c.al.forEach(function(p){al.push(p)});c.cl.forEach(function(p){cl.push(p)});
+  c.al.forEach(function(p){al.push(p)});c.cl.forEach(function(p){cl.push(p)});c.gl.forEach(function(p){gl.push(p)});
   for(var k in c.acc)acc[k]=(acc[k]||0)+c.acc[k];
  });
  // aluminum: merge identical lines for the cut list
@@ -118,7 +144,8 @@ function calc(units,S,shapes){
  cl.forEach(function(p){var key=p.name+"|"+p.w+"|"+p.h;if(!clList[key])clList[key]={name:p.name,w:p.w,h:p.h,n:0};clList[key].n+=p.n});
  var flat=[];cl.forEach(function(p){for(var i=0;i<p.n;i++)flat.push({name:p.name,w:p.w,h:p.h})});
  var sheets=packSheets(flat,S);
- return {alList:Object.keys(alList).map(function(k){return alList[k]}),clList:Object.keys(clList).map(function(k){return clList[k]}),acc:acc,barGroups:barGroups,sheets:sheets,
+ var glList={};gl.forEach(function(p){var key=p.name+"|"+p.w+"|"+p.h;if(!glList[key])glList[key]={name:p.name,w:p.w,h:p.h,n:0};glList[key].n+=p.n});
+ return {glList:Object.keys(glList).map(function(k){return glList[k]}),alList:Object.keys(alList).map(function(k){return alList[k]}),clList:Object.keys(clList).map(function(k){return clList[k]}),acc:acc,barGroups:barGroups,sheets:sheets,
   barCount:barGroups.reduce(function(s,g){return s+g.bars.length},0),oversize:sheets===null};
 }
 function suggest(u,shape,key){var vars={H:+u.H,W:+u.W,D:+u.D};var e=(shape.extras||[]).filter(function(x){return x.key===key})[0];if(!e)return"";return typeof e.def==="string"?ev(e.def,vars):e.def}
