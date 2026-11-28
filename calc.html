@@ -41,7 +41,7 @@ svg{max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0;di
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v2";
+var E=window.DWCalc,LS="dw-calc-v3";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
@@ -59,14 +59,14 @@ function renderUnits(){
    '<div><label>العمق</label><input type="number" step="0.1" value="'+u.D+'" onchange="upd('+i+',\'D\',this.value)"></div></div><div class="row">';
   for(var o in sh.options||{}){var op=sh.options[o];var cur=(u.opt&&u.opt[o])||Object.keys(op.values)[0];
    h+='<div><label>'+esc(op.label)+'</label><select onchange="updOpt('+i+',\''+o+'\',this.value)">'+Object.keys(op.values).map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></div>'}
-  (sh.extras||[]).forEach(function(e){var v=(u.extra&&u.extra[e.key]!==undefined)?u.extra[e.key]:e.def;
-   h+='<div><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
+  (sh.extras||[]).forEach(function(e){var v=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==null)?u.extra[e.key]:'';
+   h+='<div style="flex:2"><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" placeholder="مقترح: '+E.suggest(u,sh,e.key)+(u.H>75&&u.H<85?' (1 أو 2)':'')+'" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
   h+='</div><button class="r" onclick="delUnit('+i+')">حذف</button></div>'});
  document.getElementById('units').innerHTML=h||'<div class="small">مفيش وحدات. اضغط + إضافة وحدة</div>';
 }
 function upd(i,k,v){st.units[i][k]=(k==='shape')?v:+v;if(k==='shape'){st.units[i].opt={};st.units[i].extra={}}save()}
 function updOpt(i,o,v){st.units[i].opt=st.units[i].opt||{};st.units[i].opt[o]=v;save()}
-function updExtra(i,k,v){st.units[i].extra=st.units[i].extra||{};st.units[i].extra[k]=+v;save()}
+function updExtra(i,k,v){st.units[i].extra=st.units[i].extra||{};if(v==='')delete st.units[i].extra[k];else st.units[i].extra[k]=+v;save()}
 function addUnit(){st.units.push(newUnit());save();renderUnits()}
 function delUnit(i){st.units.splice(i,1);save();renderUnits()}
 function resetAll(){if(confirm('تمسح كل الوحدات؟')){st.units=[];document.getElementById('out').innerHTML='';save();renderUnits()}}

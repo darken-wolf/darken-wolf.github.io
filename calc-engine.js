@@ -8,14 +8,14 @@ var SHAPES=[{
   handle:{label:"المقبض",values:{"بلت إن خارجي":{handleDed:4}}},
   back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
  },
- extras:[{key:"shelves",label:"عدد الرفوف",def:0}],
+ extras:[{key:"shelves",label:"عدد الرفوف (فاضي = حسب الارتفاع: 70=1، 90=2، 80 اختار 1 أو 2)",def:"H>=85?2:1"}],
  derived:{dw:"(W+doorWAdd)/doors",dh:"H-handleDed"},
  al:[
   {name:"عمودي الهيكل",len:"H-frameDed",n:"4",sec:"قطاع 2.5"},
   {name:"عرض الهيكل",len:"W-frameDed",n:"4",sec:"قطاع 2.5"},
   {name:"عمق الهيكل",len:"D-frameDed",n:"4",sec:"قطاع 2.5"},
-  {name:"عرض إطار الرف",len:"W-shelfWDed",n:"2*shelves",sec:"قطاع الرف"},
-  {name:"عمق إطار الرف",len:"D-shelfDDed",n:"2*shelves",sec:"قطاع الرف"},
+  {name:"عرض إطار الرف",len:"W-shelfWDed",n:"2*shelves",sec:"قطاع رف"},
+  {name:"عمق إطار الرف",len:"D-shelfDDed",n:"2*shelves",sec:"قطاع رف"},
   {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors",sec:"قطاع الدرفة"},
   {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors",sec:"قطاع الدرفة"}],
  cl:[
@@ -41,7 +41,7 @@ function findShape(shapes,id){for(var i=0;i<shapes.length;i++)if(shapes[i].id===
 function cabinetPieces(u,shape){
  var q=+u.qty||1,vars={H:+u.H,W:+u.W,D:+u.D,qty:q,doors:shape.doors||0};
  for(var k in shape.params)vars[k]=+shape.params[k];
- (shape.extras||[]).forEach(function(e){vars[e.key]=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!=="")?+u.extra[e.key]:+e.def});
+ (shape.extras||[]).forEach(function(e){vars[e.key]=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==""&&u.extra[e.key]!==null)?+u.extra[e.key]:(typeof e.def==="string"?ev(e.def,vars):+e.def)});
  for(var o in shape.options||{}){var vals=shape.options[o].values,ch=(u.opt&&u.opt[o])||Object.keys(vals)[0],ov=vals[ch]||{};
   for(var kk in ov)vars[kk]=+ov[kk];
   if(u.over&&u.over[o]!==undefined&&u.over[o]!==""&&Object.keys(ov).length===1)vars[Object.keys(ov)[0]]=+u.over[o];}
@@ -119,6 +119,7 @@ function calc(units,S,shapes){
  return {alList:Object.keys(alList).map(function(k){return alList[k]}),clList:Object.keys(clList).map(function(k){return clList[k]}),acc:acc,barGroups:barGroups,sheets:sheets,
   barCount:barGroups.reduce(function(s,g){return s+g.bars.length},0),oversize:sheets===null};
 }
-var API={DEF:DEF,SHAPES:SHAPES,calc:calc,cabinetPieces:cabinetPieces,findShape:findShape};
+function suggest(u,shape,key){var vars={H:+u.H,W:+u.W,D:+u.D};var e=(shape.extras||[]).filter(function(x){return x.key===key})[0];if(!e)return"";return typeof e.def==="string"?ev(e.def,vars):e.def}
+var API={suggest:suggest,DEF:DEF,SHAPES:SHAPES,calc:calc,cabinetPieces:cabinetPieces,findShape:findShape};
 if(typeof module!=="undefined")module.exports=API;else root.DWCalc=API;
 })(this);
