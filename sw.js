@@ -1,5 +1,5 @@
 /* دارك وولف — service worker */
-var CACHE = 'dw-v42';
+var CACHE = 'dw-v43';
 var ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'calc.html', 'calc-engine.js', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png',
