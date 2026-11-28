@@ -2,14 +2,14 @@
 var DEF={kerf:0.4,sheetW:130,sheetL:280,barL:600};
 var SHAPES=[{
  id:"upper_box",name:"علبة علوية درفتين",
- params:{frameDed:5,doorWAdd:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
+ params:{frameDed:5,doorWDed:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
  doors:2,
  options:{
   handle:{label:"المقبض",values:{"مقبض بلت إن":{handleDed:4,handleProf:1},"مقبض ماسورة":{handleDed:2,handleProf:0}}},
   back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
  },
  extras:[{key:"shelves",label:"عدد الرفوف",def:0}],
- derived:{dw:"(W+doorWAdd)/doors",dh:"H-handleDed"},
+ derived:{dw:"(W-doorWDed)/doors",dh:"H-handleDed"},
  al:[
   {name:"عمودي الهيكل",len:"H-frameDed",n:"4",sec:"قطاع 2.5"},
   {name:"عرض الهيكل",len:"W-frameDed",n:"4",sec:"قطاع 2.5"},
