@@ -53,18 +53,23 @@ body[data-p="1"] #prn .psheet:not(.p1),body[data-p="2"] #prn .psheet:not(.p2),bo
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v11";
+var E=window.DWCalc,LS="dw-calc-v13";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function shapeOf(id){return E.findShape(shapes,id)||shapes[0]}
-function newUnit(){var sh=shapes[0];return {shape:sh.id,H:70,W:50,D:35,qty:1,opt:{},extra:{}}}
+function catOf(u){return u.cat||"علوي"}
+function catShapes(c){return shapes.filter(function(s){return (s.cat||"علوي")===c})}
+function newUnit(){var sh=shapes[0];return {cat:"علوي",shape:sh.id,H:70,W:50,D:35,qty:1,opt:{},extra:{}}}
 function renderUnits(){
  var h="";
  st.units.forEach(function(u,i){var sh=shapeOf(u.shape);
-  h+='<div class="unit"><div class="row"><div style="flex:3"><label>الشكل</label><select onchange="upd('+i+',\'shape\',this.value);renderUnits()">'+
-   shapes.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===sh.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></div>'+
+  var cat=catOf(u),cs=catShapes(cat);
+  h+='<div class="unit"><div class="row"><div><label>القسم</label><select onchange="updCat('+i+',this.value)">'+E.CATS.map(function(c){return '<option'+(c===cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div></div>';
+  if(!cs.length){h+='<div class="small">قسم '+cat+': القواعد لسه متأكدتش، مش هيتحسب.</div><button class="r" onclick="delUnit('+i+')">حذف</button></div>';return}
+  h+='<div class="row"><div style="flex:3"><label>الشكل</label><select onchange="upd('+i+',\'shape\',this.value);renderUnits()">'+
+   cs.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===sh.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></div>'+
    '<div><label>العدد</label><input type="number" min="1" value="'+u.qty+'" onchange="upd('+i+',\'qty\',this.value)"></div></div>'+
    '<div class="row"><div><label>الارتفاع</label><input type="number" step="0.1" value="'+u.H+'" onchange="upd('+i+',\'H\',this.value)"></div>'+
    '<div><label>العرض</label><input type="number" step="0.1" value="'+u.W+'" onchange="upd('+i+',\'W\',this.value)"></div>'+
@@ -76,6 +81,7 @@ function renderUnits(){
   h+='</div><button class="r" onclick="delUnit('+i+')">حذف</button></div>'});
  document.getElementById('units').innerHTML=h||'<div class="small">مفيش وحدات. اضغط + إضافة وحدة</div>';
 }
+function updCat(i,c){var u=st.units[i];u.cat=c;var cs=catShapes(c);u.shape=cs.length?cs[0].id:'';u.opt={};u.extra={};save();renderUnits()}
 function upd(i,k,v){st.units[i][k]=(k==='shape')?v:+v;if(k==='shape'){st.units[i].opt={};st.units[i].extra={}}save()}
 function updOpt(i,o,v){st.units[i].opt=st.units[i].opt||{};st.units[i].opt[o]=v;save()}
 function updExtra(i,k,v){st.units[i].extra=st.units[i].extra||{};if(v==='')delete st.units[i].extra[k];else st.units[i].extra[k]=+v;save()}
@@ -137,7 +143,7 @@ function pBarSVG(b,S,map,idx,sec){
 }
 function pHead(title,r){
  var d=new Date(),ds=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
- var us=st.units.map(function(u,i){var sh=shapeOf(u.shape);var o=Object.keys(u.opt||{}).map(function(k){return u.opt[k]}).join('، ');
+ var us=st.units.filter(function(u){return catShapes(catOf(u)).length}).map(function(u,i){var sh=shapeOf(u.shape);var o=Object.keys(u.opt||{}).map(function(k){return u.opt[k]}).join('، ');
   return (i+1)+') '+esc(sh.name)+' - '+u.H+'×'+u.W+'×'+u.D+' (ارتفاع×عرض×عمق) - عدد '+u.qty+(o?' - '+esc(o):'')}).join('<br>');
  return '<h2>'+title+'</h2><div class="ph"><b>الشغلانة / العميل:</b> '+(st.job?esc(st.job):'................')+' &nbsp;&nbsp; <b>التاريخ:</b> '+ds+'<br>'+us+'</div>';
 }
@@ -173,10 +179,19 @@ function printSheet(n){document.body.dataset.p=n||'';window.print();setTimeout(f
 function run(){
  saveSettings();save();var out=document.getElementById('out');
  if(!st.units.length){out.innerHTML='<div class="card err">ضيف وحدة الأول</div>';return}
- var r;try{r=E.calc(st.units,st.S,shapes)}catch(e){out.innerHTML='<div class="card err">خطأ: '+esc(e.message)+'</div>';return}
+ var active=st.units.filter(function(u){return catOf(u)==="علوي"||catShapes(catOf(u)).length});
+ if(!active.length){out.innerHTML='<div class="card err">القسم ده لسه قواعده متأكدتش</div>';return}
+ var r;try{r=E.calc(active,st.S,shapes)}catch(e){out.innerHTML='<div class="card err">خطأ: '+esc(e.message)+'</div>';return}
  var S=st.S,map={},h='<div class="card"><h2>الملخص'+(st.job?' - '+esc(st.job):'')+'</h2><div class="sum">'+
   'ألواح الكلادينج ('+S.sheetW+'×'+S.sheetL+'): <span class="big">'+(r.sheets?r.sheets.length:'قطعة أكبر من اللوح')+'</span><br>'+
   'أعواد الألوميتال ('+S.barL/100+' م): <span class="big">'+r.barCount+'</span> ('+r.barGroups.map(function(g){return esc(g.sec)+': '+g.bars.length}).join('، ')+')</div></div>';
+var c=r.cost,cr=function(x){return x===null?'؟':f(x)};
+ h+='<div class="card"><h2>التكلفة (بدون هامش ربح)</h2><table><tr><th>نوع القطاع</th><th>مجموع الأطوال (سم)</th><th>الوزن المستهلك (كجم)</th><th>التكلفة (ج)</th></tr>'+
+  c.alRows.map(function(x){return '<tr><td>'+esc(x.sec)+'</td><td>'+f(x.len)+'</td><td>'+cr(x.kg)+'</td><td>'+cr(x.cost)+'</td></tr>'}).join('')+'</table>'+
+  '<div class="sum">ألومنيوم: <b>'+f(c.al)+'</b> ج<br>كلادينج ('+(r.sheets?r.sheets.length:0)+' لوح): <b>'+f(c.cl)+'</b> ج<br>إكسسوارات: <b>'+f(c.acc)+'</b> ج<br>مصنعية ('+f(c.widthM)+' م × 500): <b>'+f(c.labour)+'</b> ج<br>'+
+  'الإجمالي: <span class="big">'+c.totalR+'</span> ج &nbsp; تكلفة المتر: <span class="big">'+c.perMR+'</span> ج</div>'+
+  '<div class="small">التقريب لأقرب 10 ج. الدقيق: '+f(c.total)+' / '+f(c.perM)+' للمتر.</div>'+
+  (c.unknown.length?'<div class="err small">تنبيه: '+c.unknown.map(esc).join(' - ')+' (غير محسوب في الإجمالي)</div>':'')+'</div>';
  h+='<div class="card"><h2>قايمة قطع الألوميتال</h2><table><tr><th>القطاع</th><th>القطعة</th><th>الطول</th><th>العدد</th><th>الزاوية</th></tr>'+
   r.alList.map(function(p){return '<tr><td>'+esc(p.sec)+'</td><td>'+esc(p.name)+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td><td>'+p.ang+'°</td></tr>'}).join('')+'</table></div>';
  h+='<div class="card"><h2>قايمة قطع الكلادينج</h2><table><tr><th>القطعة</th><th>العرض×الطول</th><th>العدد</th></tr>'+
