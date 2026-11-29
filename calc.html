@@ -18,6 +18,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 svg{max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0;display:block}
 .sv{overflow-x:auto}.err{color:#ff7777}.small{font-size:12px;color:var(--mu)}
 @media print{body{background:#fff;color:#000}.card{background:#fff;border:1px solid #999}.noprint{display:none}h2,h1{color:#000}td,th{border-color:#999}}
+#prn{display:none}
+.pbtn{margin-top:8px}
+@media print{body>*:not(#prn){display:none!important}#prn{display:block!important}
+#prn,#prn *:not(i){color:#000!important;background:transparent!important}
+#prn svg{background:#fff!important;max-width:100%;page-break-inside:avoid;margin:3px 0}
+#prn .psheet{page-break-after:always;padding:4px}#prn .psheet:last-child{page-break-after:auto}
+body[data-p="1"] #prn .psheet:not(.p1),body[data-p="2"] #prn .psheet:not(.p2),body[data-p="3"] #prn .psheet:not(.p3){display:none!important}
+#prn h2{font-size:20px;border-bottom:2px solid #000;padding-bottom:4px}#prn .ph{font-size:13px;margin-bottom:8px;line-height:1.6}
+#prn table{font-size:15px}#prn td,#prn th{border:1px solid #000!important;padding:5px}#prn th{font-weight:bold;background:#ddd!important}
+#prn .lg{font-size:12px;margin:4px 0}#prn .lg i{display:inline-block;width:12px;height:12px;border:1px solid #000;vertical-align:middle;margin:0 8px 0 3px}
+#prn .lg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prn svg rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4;margin:10mm}
 </style></head><body>
 <h1>حاسبة التقطيع - Darken Wolf</h1>
 <div class="small noprint"><a href="./" style="color:var(--or)">← رجوع للتطبيق</a></div>
@@ -106,6 +118,58 @@ function barSVG(b,S,map,idx,sec){
  s+='<text x="'+(pad+pw/2)+'" y="'+(pad+ph+30)+'" text-anchor="middle" font-size="12">فضلة '+f(b.waste)+' سم</text></svg>';
  return s;
 }
+
+function angOf(n){var m=/\((\d+)°\)/.exec(n);return m?+m[1]:90}
+function cleanN(n){return n.replace(/\s*\(\d+°\)/,'')}
+function pBarSVG(b,S,map,idx,sec){
+ var sc=1.4,L=S.barL,pw=L*sc,ph=40,pad=20;
+ var s='<svg viewBox="0 0 '+(pw+pad*2)+' '+(ph+pad+34)+'" width="'+(pw+pad*2)+'" direction="rtl" font-family="Tahoma,Arial">';
+ s+='<text x="'+(pad+pw/2)+'" y="14" text-anchor="middle" font-size="13" font-weight="bold">'+esc(sec)+' - عود '+(idx+1)+' ('+L+' سم)</text>';
+ s+='<rect x="'+pad+'" y="'+(pad+4)+'" width="'+pw+'" height="'+ph+'" fill="#ddd" stroke="#000" stroke-width="2"/>';
+ var x=pad+pw;
+ b.pieces.forEach(function(p){var w=p.len*sc;x-=w;var a=angOf(p.label);
+  s+='<rect x="'+x+'" y="'+(pad+4)+'" width="'+w+'" height="'+ph+'" fill="'+colorOf(p.label,map)+'" stroke="#000"/>';
+  s+='<text x="'+(x+w/2)+'" y="'+(pad+4+ph/2-1)+'" text-anchor="middle" font-size="12" font-weight="bold">'+f(p.len)+'</text>';
+  s+='<text x="'+(x+w/2)+'" y="'+(pad+4+ph/2+12)+'" text-anchor="middle" font-size="10">'+a+'°</text>';
+  x-=S.kerf*sc});
+ s+='<text x="'+(pad+pw/2)+'" y="'+(pad+ph+32)+'" text-anchor="middle" font-size="12">فضلة '+f(b.waste)+' سم</text></svg>';
+ return s;
+}
+function pHead(title,r){
+ var d=new Date(),ds=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+ var us=st.units.map(function(u,i){var sh=shapeOf(u.shape);var o=Object.keys(u.opt||{}).map(function(k){return u.opt[k]}).join('، ');
+  return (i+1)+') '+esc(sh.name)+' - '+u.H+'×'+u.W+'×'+u.D+' (ارتفاع×عرض×عمق) - عدد '+u.qty+(o?' - '+esc(o):'')}).join('<br>');
+ return '<h2>'+title+'</h2><div class="ph"><b>الشغلانة / العميل:</b> '+(st.job?esc(st.job):'................')+' &nbsp;&nbsp; <b>التاريخ:</b> '+ds+'<br>'+us+'</div>';
+}
+function legend(map,names){return '<div class="lg">'+names.map(function(n){return '<span><i style="background:'+colorOf(n,map)+' !important"></i>'+esc(cleanN(n))+'</span>'}).join(' ')+'</div>'}
+function buildPrint(r){
+ var S=st.S,map={},h='';
+ // 1 aluminium
+ h+='<div class="psheet p1">'+pHead('شيت تقطيع الألومنيوم',r)+'<div class="ph">طول العود: '+S.barL+' سم - سمك المنشار: '+S.kerf+' سم - عدد الأعواد: <b>'+r.barCount+'</b></div>';
+ r.barGroups.forEach(function(g){
+  var rows=r.alList.filter(function(p){return p.sec===g.sec});
+  h+='<h3 style="margin:10px 0 4px">'+esc(g.sec)+' ('+g.bars.length+' عود)</h3><table><tr><th>القطعة</th><th>الطول (سم)</th><th>العدد</th><th>زاوية القطع</th></tr>'+
+   rows.map(function(p){return '<tr><td>'+esc(cleanN(p.name))+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td><td>'+angOf(p.name)+'°</td></tr>'}).join('')+'</table>';
+  var names=[];g.bars.forEach(function(b){b.pieces.forEach(function(p){if(names.indexOf(p.label)<0)names.push(p.label)})});
+  h+=legend(map,names);
+  g.bars.forEach(function(b,i){h+=pBarSVG(b,S,map,i,g.sec)});
+ });
+ h+='</div>';
+ // 2 cladding
+ h+='<div class="psheet p2">'+pHead('شيت تقطيع الكلادينج',r);
+ h+='<table><tr><th>القطعة</th><th>العرض × الطول (سم)</th><th>العدد</th></tr>'+r.clList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table>';
+ if(r.sheets){h+='<div class="ph" style="margin-top:8px">عدد الألواح ('+S.sheetW+'×'+S.sheetL+'): <b>'+r.sheets.length+'</b> - سمك المنشار '+S.kerf+' سم</div>';
+  var m2={};r.sheets.forEach(function(sh,i){h+=sheetSVG(sh,S,m2,i)})}else h+='<div class="ph">فيه قطعة أكبر من اللوح</div>';
+ h+='</div>';
+ // 3 glass
+ h+='<div class="psheet p3">'+pHead('شيت الزجاج',r);
+ if(r.glList.length)h+='<table><tr><th>القطعة</th><th>الارتفاع × العرض (سم)</th><th>العدد</th></tr>'+r.glList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table><div class="ph" style="margin-top:8px">المقاسات نهائية (بعد خصم الفرق داخل الإطار).</div>';
+ else h+='<div class="ph">مفيش زجاج في الشغلانة دي.</div>';
+ h+='</div>';
+ var el=document.getElementById('prn');if(!el){el=document.createElement('div');el.id='prn';document.body.appendChild(el)}
+ el.innerHTML=h;
+}
+function printSheet(n){document.body.dataset.p=n||'';window.print();setTimeout(function(){document.body.dataset.p=''},500)}
 function run(){
  saveSettings();save();var out=document.getElementById('out');
  if(!st.units.length){out.innerHTML='<div class="card err">ضيف وحدة الأول</div>';return}
@@ -123,7 +187,7 @@ function run(){
  r.barGroups.forEach(function(g){g.bars.forEach(function(b,i){h+=barSVG(b,S,map,i,g.sec)})});
  h+='</div></div>';
  if(r.sheets){h+='<div class="card"><h2>تقطيع الكلادينج</h2><div class="sv">';r.sheets.forEach(function(sh,i){h+=sheetSVG(sh,S,map,i)});h+='</div></div>'}
- h+='<div class="noprint"><button onclick="window.print()">طباعة / PDF</button></div>';
+ buildPrint(r);h+='<div class="card noprint"><h2>طباعة الشيتات</h2><button onclick="printSheet(1)">شيت الألومنيوم</button><button onclick="printSheet(2)">شيت الكلادينج</button><button onclick="printSheet(3)">شيت الزجاج</button><button class="g" onclick="printSheet(0)">الثلاثة معًا</button><div class="small">كل شيت في صفحة/صفحات لوحده، والقاطع يشتغل من شيت واحد.</div></div>';
  out.innerHTML=h;
 }
 ['kerf','sheetW','sheetL','barL'].forEach(function(k){document.getElementById(k).value=st.S[k]});
