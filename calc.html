@@ -53,7 +53,7 @@ body[data-p="1"] #prn .psheet:not(.p1),body[data-p="2"] #prn .psheet:not(.p2),bo
 </details>
 <script src="calc-engine.js"></script>
 <script>
-var E=window.DWCalc,LS="dw-calc-v10";
+var E=window.DWCalc,LS="dw-calc-v11";
 var st=JSON.parse(localStorage.getItem(LS)||"null")||{job:"",units:[],S:JSON.parse(JSON.stringify(E.DEF)),shapes:null};
 var shapes=st.shapes||JSON.parse(JSON.stringify(E.SHAPES));
 function save(){st.shapes=shapes;localStorage.setItem(LS,JSON.stringify(st))}
@@ -72,7 +72,7 @@ function renderUnits(){
   for(var o in sh.options||{}){var op=sh.options[o];var cur=(u.opt&&u.opt[o])||Object.keys(op.values)[0];
    h+='<div><label>'+esc(op.label)+'</label><select onchange="updOpt('+i+',\''+o+'\',this.value)">'+Object.keys(op.values).map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></div>'}
   (sh.extras||[]).forEach(function(e){var v=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==null)?u.extra[e.key]:'';
-   h+='<div><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" placeholder="0" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
+   h+='<div><label>'+esc(e.label)+'</label><input type="number" value="'+v+'" placeholder="'+E.suggest(u,sh,e.key)+'" onchange="updExtra('+i+',\''+e.key+'\',this.value)"></div>'});
   h+='</div><button class="r" onclick="delUnit('+i+')">حذف</button></div>'});
  document.getElementById('units').innerHTML=h||'<div class="small">مفيش وحدات. اضغط + إضافة وحدة</div>';
 }
@@ -127,7 +127,7 @@ function pBarSVG(b,S,map,idx,sec){
  s+='<text x="'+(pad+pw/2)+'" y="14" text-anchor="middle" font-size="13" font-weight="bold">'+esc(sec)+' - عود '+(idx+1)+' ('+L+' سم)</text>';
  s+='<rect x="'+pad+'" y="'+(pad+4)+'" width="'+pw+'" height="'+ph+'" fill="#ddd" stroke="#000" stroke-width="2"/>';
  var x=pad+pw;
- b.pieces.forEach(function(p){var w=p.len*sc;x-=w;var a=angOf(p.label);
+ b.pieces.forEach(function(p){var w=p.len*sc;x-=w;var a=p.ang||angOf(p.label);
   s+='<rect x="'+x+'" y="'+(pad+4)+'" width="'+w+'" height="'+ph+'" fill="'+colorOf(p.label,map)+'" stroke="#000"/>';
   s+='<text x="'+(x+w/2)+'" y="'+(pad+4+ph/2-1)+'" text-anchor="middle" font-size="12" font-weight="bold">'+f(p.len)+'</text>';
   s+='<text x="'+(x+w/2)+'" y="'+(pad+4+ph/2+12)+'" text-anchor="middle" font-size="10">'+a+'°</text>';
@@ -149,7 +149,7 @@ function buildPrint(r){
  r.barGroups.forEach(function(g){
   var rows=r.alList.filter(function(p){return p.sec===g.sec});
   h+='<h3 style="margin:10px 0 4px">'+esc(g.sec)+' ('+g.bars.length+' عود)</h3><table><tr><th>القطعة</th><th>الطول (سم)</th><th>العدد</th><th>زاوية القطع</th></tr>'+
-   rows.map(function(p){return '<tr><td>'+esc(cleanN(p.name))+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td><td>'+angOf(p.name)+'°</td></tr>'}).join('')+'</table>';
+   rows.map(function(p){return '<tr><td>'+esc(cleanN(p.name))+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td><td>'+p.ang+'°</td></tr>'}).join('')+'</table>';
   var names=[];g.bars.forEach(function(b){b.pieces.forEach(function(p){if(names.indexOf(p.label)<0)names.push(p.label)})});
   h+=legend(map,names);
   g.bars.forEach(function(b,i){h+=pBarSVG(b,S,map,i,g.sec)});
@@ -177,8 +177,8 @@ function run(){
  var S=st.S,map={},h='<div class="card"><h2>الملخص'+(st.job?' - '+esc(st.job):'')+'</h2><div class="sum">'+
   'ألواح الكلادينج ('+S.sheetW+'×'+S.sheetL+'): <span class="big">'+(r.sheets?r.sheets.length:'قطعة أكبر من اللوح')+'</span><br>'+
   'أعواد الألوميتال ('+S.barL/100+' م): <span class="big">'+r.barCount+'</span> ('+r.barGroups.map(function(g){return esc(g.sec)+': '+g.bars.length}).join('، ')+')</div></div>';
- h+='<div class="card"><h2>قايمة قطع الألوميتال</h2><table><tr><th>القطاع</th><th>القطعة</th><th>الطول</th><th>العدد</th></tr>'+
-  r.alList.map(function(p){return '<tr><td>'+esc(p.sec)+'</td><td>'+esc(p.name)+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';
+ h+='<div class="card"><h2>قايمة قطع الألوميتال</h2><table><tr><th>القطاع</th><th>القطعة</th><th>الطول</th><th>العدد</th><th>الزاوية</th></tr>'+
+  r.alList.map(function(p){return '<tr><td>'+esc(p.sec)+'</td><td>'+esc(p.name)+'</td><td>'+f(p.len)+'</td><td>'+p.n+'</td><td>'+p.ang+'°</td></tr>'}).join('')+'</table></div>';
  h+='<div class="card"><h2>قايمة قطع الكلادينج</h2><table><tr><th>القطعة</th><th>العرض×الطول</th><th>العدد</th></tr>'+
   r.clList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';
  if(r.glList.length)h+='<div class="card"><h2>الزجاج (خامة منفصلة)</h2><table><tr><th>القطعة</th><th>الارتفاع × العرض</th><th>العدد</th></tr>'+r.glList.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+f(p.w)+' × '+f(p.h)+'</td><td>'+p.n+'</td></tr>'}).join('')+'</table></div>';

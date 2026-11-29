@@ -1,58 +1,73 @@
 (function(root){
 var DEF={kerf:0.4,sheetW:130,sheetL:280,barL:600};
-var SHAPES=[{
- id:"upper_box",name:"علبة علوية درفتين",
- params:{frameDed:5,doorWDed:2.5,infillDed:0.5,clDed:5.5,shelfWDed:5.2,shelfDDed:0.5,shelfInfillDed:0.5},
- doors:2,
- options:{
-  handle:{label:"المقبض",values:{"مقبض بلت إن":{handleDed:4,handleProf:1},"مقبض ماسورة":{handleDed:2,handleProf:0}}},
-  back:{label:"الضهر",values:{"لطش":{backDed:1},"تشقيط":{backDed:5.5}}}
- },
- extras:[{key:"shelves",label:"عدد الرفوف",def:0}],
- derived:{dw:"(W-doorWDed)/doors",dh:"H-handleDed"},
- al:[
-  {name:"عمودي الهيكل",len:"H-frameDed",n:"4",sec:"قطاع 2.5"},
-  {name:"عرض الهيكل",len:"W-frameDed",n:"4",sec:"قطاع 2.5"},
-  {name:"عمق الهيكل",len:"D-frameDed",n:"4",sec:"قطاع 2.5"},
-  {name:"عرض إطار الرف",len:"W-shelfWDed",n:"2*shelves",sec:"قطاع رف"},
-  {name:"عمق إطار الرف",len:"D-shelfDDed",n:"2*shelves",sec:"قطاع رف"},
-  {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors",sec:"قطاع الدرفة"},
-  {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors",sec:"قطاع الدرفة"},
-  {name:"مقبض بلت إن (90°)",len:"dw",n:"doors*handleProf",sec:"قطاع مقبض بلت إن"}],
- cl:[
-  {name:"جنب",w:"H-clDed",h:"D-clDed",n:"2"},
-  {name:"سقف/أرضية",w:"W-clDed",h:"D-clDed",n:"2"},
-  {name:"حشو رف",w:"W-shelfWDed-shelfInfillDed",h:"D-shelfDDed-shelfInfillDed",n:"shelves"},
-  {name:"ضهر",w:"H-backDed",h:"W-backDed",n:"1"},
-  {name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors"}],
- acc:[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*doors"},{name:"مفصلة عادية",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}]
-}];
-(function(){var b=SHAPES[0];var o={};o.handle=b.options.handle;o.door={label:"الضلفة",values:{"ضلفة عادية":{glassF:0},"درفة زجاج":{glassF:1}}};o.back=b.options.back;b.options=o;
-b.al=b.al.filter(function(p){return !/الدرفة/.test(p.name)}).concat([
- {name:"ارتفاع الدرفة (45°)",len:"dh",n:"2*doors*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"عرض الدرفة (45°)",len:"dw",n:"2*doors*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"ارتفاع إطار دريسنج (45°)",len:"dh",n:"2*doors*glassF",sec:"قطاع دريسنج"},
- {name:"عرض إطار دريسنج (45°)",len:"dw",n:"2*doors*glassF",sec:"قطاع دريسنج"}]);
-b.cl=b.cl.map(function(p){return p.name==="حشو درفة"?{name:"حشو درفة",w:"dh-infillDed",h:"dw-infillDed",n:"doors*(1-glassF)"}:p});
-b.gl=[{name:"زجاج",w:"dh-infillDed",h:"dw-infillDed",n:"doors*glassF"}];
-b.acc=[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*doors*(1-glassF)"},{name:"عضم دريسنج",n:"4*doors*glassF"},{name:"مفصلة عادية",n:"2*doors"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"}];
-})();
-(function(){var c=JSON.parse(JSON.stringify(SHAPES[0]));c.id="upper_box_1";c.name="علبة علوية درفة واحدة";c.doors=1;c.params.doorWDed=2;SHAPES.push(c);var f=JSON.parse(JSON.stringify(c));f.id="upper_box_flip";f.name="علبة علوية درفة قلاب";var o2={};o2.handle=f.options.handle;o2.door={label:"الضلفة",values:{"ضلفة كاملة":{splitF:0,glassF:0},"ضلفة مقسومة":{splitF:1,glassF:0},"درفة زجاج":{splitF:0,glassF:1}}};o2.back=f.options.back;f.options=o2;
-f.derived.dhT="splitF*(dh*2/3)+(1-splitF)*dh";f.derived.dhB="splitF*(dh-dhT)";
-var keep=f.al.filter(function(p){return !/الدرفة|دريسنج/.test(p.name)});
-f.al=keep.concat([
- {name:"ارتفاع الدرفة (45°)",len:"dhT",n:"2*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"عرض الدرفة (45°)",len:"dw",n:"2*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"ارتفاع الدرفة السفلية (45°)",len:"dhB",n:"2*splitF*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"عرض الدرفة السفلية (45°)",len:"dw",n:"2*splitF*(1-glassF)",sec:"قطاع الدرفة"},
- {name:"ارتفاع إطار دريسنج (45°)",len:"dhT",n:"2*glassF",sec:"قطاع دريسنج"},
- {name:"عرض إطار دريسنج (45°)",len:"dw",n:"2*glassF",sec:"قطاع دريسنج"}]);
-f.cl=f.cl.filter(function(p){return p.name!=="حشو درفة"}).concat([
- {name:"حشو درفة",w:"dhT-infillDed",h:"dw-infillDed",n:"1-glassF"},
- {name:"حشو درفة سفلية",w:"dhB-infillDed",h:"dw-infillDed",n:"splitF*(1-glassF)"}]);
-f.gl=[{name:"زجاج",w:"dhT-infillDed",h:"dw-infillDed",n:"glassF"}];
-f.acc=[{name:"كونكتر تجميع الهيكل",n:"8"},{name:"عضم دبل",n:"4*(1+splitF)*(1-glassF)"},{name:"عضم دريسنج",n:"4*glassF"},{name:"مفصلة عادية",n:"2"},{name:"مفصلة شريط",n:"2*splitF"},{name:"مقبض",n:"doors*handleProf"},{name:"مقبض ماسورة",n:"doors*(1-handleProf)"},{name:"دراع قلاب",n:"2"}];
-SHAPES.push(f)})();
+var SHAPES=[];
+var SECS={"قطاع 2.5":{s:2.5,mx:0,sK:2.5,shelfX:5.2,shelfY:0.5,secName:"قطاع 2.5",secK:"قطاع 2.5"},
+ "قطاع 3":{s:3,mx:0,sK:3,shelfX:6.2,shelfY:0.5,secName:"قطاع 3",secK:"قطاع 3"},
+ "مكسيم 1.8":{s:1.8,mx:1,sK:2.5,shelfX:3.6,shelfY:0,secName:"قطاع مكسيم 1.8",secK:"قطاع 2.5"}};
+function mkOpts(doorOpt){var o={};
+ o.sec={label:"القطاع",values:JSON.parse(JSON.stringify(SECS))};
+ o.asm={label:"التجميع",values:{"كونكتر":{raw:0},"زوايا خام":{raw:1}}};
+ o.handle={label:"المقبض",values:{"مقبض بلت إن":{belt:1},"مقبض ماسورة":{belt:0}}};
+ if(doorOpt)o.door=doorOpt;
+ o.back={label:"الضهر",values:{"لطش":{backT:0},"تشقيط":{backT:1}}};return o}
+var GLASSOPT={label:"الضلفة",values:{"ضلفة عادية":{glassF:0},"درفة زجاج":{glassF:1}}};
+function body(){return {
+ al:[{name:"عمودي الهيكل",len:"H-e",n:"4",sec:"@secName",ang:"raw?45:90"},
+  {name:"عرض الهيكل",len:"W-e",n:"4",sec:"@secName",ang:"90"},
+  {name:"عمق الهيكل",len:"D-e",n:"4",sec:"@secName",ang:"90"},
+  {name:"عرض إطار الرف",len:"W-shelfX",n:"2*shelves",sec:"قطاع رف",ang:"90"},
+  {name:"عمق إطار الرف",len:"D-shelfY",n:"2*shelves",sec:"قطاع رف",ang:"90"}],
+ cl:[{name:"جنب",w:"H-c",h:"D-c",n:"2"},{name:"سقف/أرضية",w:"W-c",h:"D-c",n:"2"},
+  {name:"حشو رف",w:"W-shelfX-shelfInfillDed",h:"D-shelfY-shelfInfillDed",n:"shelves"},
+  {name:"ضهر",w:"H-backDed",h:"W-backDed",n:"1"}],
+ gl:[],
+ acc:[{name:"كونكتر تجميع الهيكل",n:"8*(1-raw)"},{name:"زاوية خام",n:"8*raw"},{name:"عضم رف",n:"4*shelves"}]}}
+function G(tag,cnt,h,w,o){o=o||{};var c="("+cnt+")",hh="("+h+")",ww="("+w+")";
+ var r={al:[
+  {name:"ارتفاع الضلفة"+tag,len:h,n:"2*"+c+"*(1-glassF)",sec:"قطاع مفصلة عدلة",ang:"45"},
+  {name:"عرض الضلفة"+tag,len:w,n:"2*"+c+"*(1-glassF)",sec:"قطاع مفصلة عدلة",ang:"45"},
+  {name:"ارتفاع إطار دريسنج"+tag,len:h,n:"2*"+c+"*glassF",sec:"قطاع دريسنج",ang:"45"},
+  {name:"عرض إطار دريسنج"+tag,len:w,n:"2*"+c+"*glassF",sec:"قطاع دريسنج",ang:"45"}],
+  cl:[{name:"حشو ضلفة"+tag,w:hh+"-infillDed",h:ww+"-infillDed",n:c+"*(1-glassF)"}],
+  gl:[{name:"زجاج"+tag,w:hh+"-infillDed",h:ww+"-infillDed",n:c+"*glassF"}],
+  acc:[{name:"عضم دبل",n:"4*"+c+"*(1-glassF)"},{name:"عضم دريسنج",n:"4*"+c+"*glassF"},{name:o.hinge||"مفصلة عادية",n:"2*"+c}]};
+ if(o.handle!==false){r.al.push({name:"مقبض بلت إن"+tag,len:w,n:c+"*belt",sec:"قطاع مقبض بلت إن",ang:"90"});r.acc.push({name:"مقبض ماسورة",n:c+"*(1-belt)"})}
+ if(o.flip&&o.arm!==0)r.acc.push({name:"دراع قلاب",n:"2*"+c});
+ return r}
+function floorSep(){return {al:[
+  {name:"إطار أرضية فاصلة - عرض",len:"W-2*sK",n:"2",sec:"@secK",ang:"90"},
+  {name:"إطار أرضية فاصلة - عمق",len:"D-2*sK",n:"2",sec:"@secK",ang:"90"},
+  {name:"U أرضية فاصلة - عرض",len:"W-c",n:"2",sec:"قطاع U",ang:"90"},
+  {name:"U أرضية فاصلة - عمق",len:"D-c",n:"2",sec:"قطاع U",ang:"90"}],
+  cl:[{name:"حشو أرضية فاصلة",w:"W-c",h:"D-c",n:"1"}],gl:[],acc:[]}}
+function fixedPart(){return {al:[
+  {name:"U الثابت - عرض",len:"F-c",n:"2",sec:"قطاع U",ang:"90"},
+  {name:"U الثابت - ارتفاع",len:"H-c",n:"2",sec:"قطاع U",ang:"90"},
+  {name:"قائم فاصل",len:"H-2*sK",n:"1",sec:"@secK",ang:"90"}],
+  cl:[{name:"حشو ثابت",w:"F-c",h:"H-c",n:"1"}],gl:[],acc:[{name:"كونكتر تجميع الهيكل",n:"2"}]}}
+function divider(){return {al:[{name:"فاصل عرضي",len:"W-2*sK",n:"1",sec:"@secK",ang:"90"}],cl:[],gl:[],acc:[]}}
+function merge(){var r={al:[],cl:[],gl:[],acc:[]};[].slice.call(arguments).forEach(function(p){["al","cl","gl","acc"].forEach(function(k){r[k]=r[k].concat(p[k]||[])})});return r}
+var BASEDER={e:"2*s*(1-raw)",c:"2*s+0.5",hD:"belt?(mx?3.7:5.5):(mx?0.2:2)",backDed:"backT?c:1"};
+function der(x){var o=JSON.parse(JSON.stringify(BASEDER));for(var k in x)o[k]=x[k];return o}
+function shelfX(def){return [{key:"shelves",label:"عدد الرفوف",def:def||"H>=90?2:(H>=60?1:0)"}]}
+function mk(id,name,extras,derived,parts,doorOpt,optsOverride){var m=merge.apply(null,[body()].concat(parts));
+ var sh={id:id,name:name,params:{infillDed:0.5,shelfInfillDed:0.5},options:optsOverride||mkOpts(doorOpt===null?null:(doorOpt||GLASSOPT)),extras:extras,derived:der(derived),al:m.al,cl:m.cl,gl:m.gl,acc:m.acc};SHAPES.push(sh)}
+var DW2="(W-2*s+2.5)/2",DW1="W-2*s+3";
+mk("upper_box","علبة علوية درفتين",shelfX(),{dh:"H-hD"},[G("","2","dh",DW2)]);
+mk("upper_box_1","علبة علوية درفة واحدة",shelfX(),{dh:"H-hD"},[G("","1","dh",DW1)]);
+(function(){var fo={label:"الضلفة",values:{"ضلفة كاملة":{splitF:0,glassF:0},"ضلفة مقسومة":{splitF:1,glassF:0},"درفة زجاج":{splitF:0,glassF:1}}};
+ mk("upper_box_flip","علبة علوية درفة قلاب",shelfX(),{dh:"H-hD",dhT:"splitF*(dh*2/3)+(1-splitF)*dh",dhB:"splitF*(dh-dhT)",dw:DW1},
+  [G(" (علوية)","1","dhT","dw",{flip:1}),G(" (سفلية)","splitF","dhB","dw",{hinge:"مفصلة شريط",handle:false})],fo)})();
+mk("fix2","درفتين وثابت",shelfX().concat([{key:"F",label:"عرض الثابت",def:20}]),{Wz:"W-F",dh:"H-hD",dw:"(Wz-2*s+2.5)/2"},[G("","2","dh","dw"),fixedPart()]);
+mk("fix1","درفة وثابت",shelfX().concat([{key:"F",label:"عرض الثابت",def:20}]),{Wz:"W-F",dh:"H-hD",dw:"Wz-2*s+3"},[G("","1","dh","dw"),fixedPart()]);
+mk("flip2","درفتين قلاب (فوق وتحت)",shelfX(),{inner:"H-2*s",tot:"inner-sK",lo:"(tot-1)/2",up:"(tot+1)/2",hU:"up+2",hL:"lo+3",dw:DW1},
+ [G(" (علوية)","1","hU","dw",{flip:1}),G(" (سفلية)","1","hL","dw",{flip:1}),divider()]);
+mk("gap2","درفتين وفراغ",shelfX().concat([{key:"o",label:"ارتفاع الفراغ",def:25}]),{Hz:"H-o",dh:"Hz-hD",dw:DW2},[G("","2","dh","dw"),floorSep()]);
+mk("gap1","درفة وفراغ",shelfX().concat([{key:"o",label:"ارتفاع الفراغ",def:25}]),{Hz:"H-o",dh:"Hz-hD",dw:DW1},[G("","1","dh","dw"),floorSep()]);
+mk("micro","ميكرويف",shelfX("0").concat([{key:"m",label:"ارتفاع فتحة الميكرويف",def:38}]),{Hz:"H-m",dh:"Hz-hD",dw:DW1},[G("","1","dh","dw",{flip:1}),floorSep()]);
+mk("openshelves","أرفف مفتوحة",[{key:"shelves",label:"عدد الأرفف",def:3}],{},[],null);
+mk("flip_doors","قلاب ودرفتين",shelfX("0").concat([{key:"ob",label:"ارتفاع الفتحة السفلية",def:38}]),{tot:"(H-2*s)-sK",upo:"tot-ob",hT:"upo+2",hB:"ob+3",dwF:DW1,dw2:DW2},
+ [G(" (قلاب)","1","hT","dwF",{flip:1}),G(" (درفتين)","2","hB","dw2"),divider()]);
 function r2(x){return Math.round(x*100)/100}
 var SAFE=/^[\w\s+\-*\/().,<>?:=!&|]*$/;
 function ev(expr,vars){
@@ -66,15 +81,15 @@ function ev(expr,vars){
 }
 function findShape(shapes,id){for(var i=0;i<shapes.length;i++)if(shapes[i].id===id)return shapes[i];return null}
 function cabinetPieces(u,shape){
- var q=+u.qty||1,vars={H:+u.H,W:+u.W,D:+u.D,qty:q,doors:shape.doors||0};
+ var strs={};var q=+u.qty||1,vars={H:+u.H,W:+u.W,D:+u.D,qty:q,doors:shape.doors||0};
  for(var k in shape.params)vars[k]=+shape.params[k];
  (shape.extras||[]).forEach(function(e){vars[e.key]=(u.extra&&u.extra[e.key]!==undefined&&u.extra[e.key]!==""&&u.extra[e.key]!==null)?+u.extra[e.key]:(typeof e.def==="string"?ev(e.def,vars):+e.def)});
  for(var o in shape.options||{}){var vals=shape.options[o].values,ch=(u.opt&&u.opt[o]&&vals[u.opt[o]]?u.opt[o]:Object.keys(vals)[0]),ov=vals[ch]||{};
-  for(var kk in ov)vars[kk]=+ov[kk];
+  for(var kk in ov){if(typeof ov[kk]==="string")strs[kk]=ov[kk];else vars[kk]=+ov[kk]}
   if(u.over&&u.over[o]!==undefined&&u.over[o]!==""&&Object.keys(ov).length===1)vars[Object.keys(ov)[0]]=+u.over[o];}
  for(var d in shape.derived||{})vars[d]=r2(ev(shape.derived[d],vars));
  var al=[],cl=[],gl=[],acc={};
- (shape.al||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)al.push({name:p.name,len:r2(ev(p.len,vars)),n:n,sec:p.sec})});
+ (shape.al||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)al.push({name:p.name,len:r2(ev(p.len,vars)),n:n,sec:(p.sec.charAt(0)==="@"?strs[p.sec.slice(1)]||p.sec:p.sec),ang:p.ang?ev(p.ang,vars):90})});
  (shape.cl||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)cl.push({name:p.name,w:r2(ev(p.w,vars)),h:r2(ev(p.h,vars)),n:n})});
  (shape.gl||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)gl.push({name:p.name,w:r2(ev(p.w,vars)),h:r2(ev(p.h,vars)),n:n})});
  (shape.acc||[]).forEach(function(p){var n=ev(p.n,vars)*q;if(n>0)acc[p.name]=(acc[p.name]||0)+n});
@@ -136,9 +151,9 @@ function calc(units,S,shapes){
  });
  // aluminum: merge identical lines for the cut list
  var alList={};
- al.forEach(function(p){var key=p.sec+"|"+p.name+"|"+p.len;if(!alList[key])alList[key]={sec:p.sec,name:p.name,len:p.len,n:0};alList[key].n+=p.n});
+ al.forEach(function(p){var key=p.sec+"|"+p.name+"|"+p.len+"|"+p.ang;if(!alList[key])alList[key]={sec:p.sec,name:p.name,len:p.len,ang:p.ang,n:0};alList[key].n+=p.n});
  var bySec={};
- al.forEach(function(p){for(var i=0;i<p.n;i++){(bySec[p.sec]=bySec[p.sec]||[]).push({len:p.len,label:p.name})}});
+ al.forEach(function(p){for(var i=0;i<p.n;i++){(bySec[p.sec]=bySec[p.sec]||[]).push({len:p.len,label:p.name,ang:p.ang})}});
  var barGroups=Object.keys(bySec).map(function(sec){return {sec:sec,bars:packBars(bySec[sec],S)}});
  var clList={};
  cl.forEach(function(p){var key=p.name+"|"+p.w+"|"+p.h;if(!clList[key])clList[key]={name:p.name,w:p.w,h:p.h,n:0};clList[key].n+=p.n});
