@@ -24,9 +24,10 @@
     'photo-pullout.jpg',
     'photo-basket.jpg',
     'photo-upvc-handle-vega.jpg',
+    'photo-hinge-zamalek.jpg',
   ];
 
-  var BUILD = 'dw-v50';
+  var BUILD = 'dw-v51';
 
   var fmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
   function egp(n) { return fmt.format(n) + ' ج'; }
