@@ -26,7 +26,7 @@
     'photo-upvc-handle-vega.jpg',
   ];
 
-  var BUILD = 'dw-v48';
+  var BUILD = 'dw-v50';
 
   var fmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
   function egp(n) { return fmt.format(n) + ' ج'; }
@@ -916,7 +916,7 @@
           row.className = 'product-row' + (p.in_stock ? '' : ' out');
           row.innerHTML =
             '<div class="product-main"><strong>' + esc(p.name) + '</strong>' +
-            '<span>' + egp(p.price) + ' / ' + esc(p.unit) + ' — ' + esc(catLabel(p.cat)) + '</span></div>' +
+            '<span>' + egp(p.price) + ' / ' + esc(p.unit) + ' — ' + esc(catLabel(p.category_id)) + '</span></div>' +
             '<label class="check small"><input type="checkbox" ' + (p.in_stock ? 'checked' : '') + '> متاح</label>' +
             '<button type="button" class="btn ghost small edit">تعديل</button>' +
             '<button type="button" class="btn ghost small danger del">حذف</button>';
