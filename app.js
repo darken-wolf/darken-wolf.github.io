@@ -27,7 +27,7 @@
     'photo-hinge-zamalek.jpg',
   ];
 
-  var BUILD = 'dw-v51';
+  var BUILD = 'dw-v52';
 
   var fmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
   function egp(n) { return fmt.format(n) + ' ج'; }
@@ -38,7 +38,7 @@
     });
   }
 
-  var state = { selColor: {}, 
+  var state = { selColor: {}, selVariant: {}, 
     user: null,
     isOwner: false,
     products: [],
@@ -245,10 +245,28 @@
   }
 
   /* ---------- المتجر ---------- */
-  function ckey(id, color) { return String(id) + '|' + (color || ''); }
+  function ckey(id, color, variant) { return String(id) + '|' + (color || '') + '|' + (variant || ''); }
   function parseKey(key) {
-    var i = String(key).indexOf('|');
-    return { id: String(key).slice(0, i), color: String(key).slice(i + 1) || null };
+    var parts = String(key).split('|');
+    return { id: parts[0], color: parts[1] || null, variant: parts[2] || null };
+  }
+  function variantsOf(p) {
+    var v = (p && p.variants) || [];
+    if (!(v instanceof Array)) return [];
+    return v.filter(function (x) { return x && x.name; });
+  }
+  function variantOf(p, name) {
+    var vs = variantsOf(p);
+    for (var i = 0; i < vs.length; i++) { if (String(vs[i].name) === String(name)) return vs[i]; }
+    return null;
+  }
+  function priceOf(p, variant) {
+    var v = variantOf(p, variant);
+    if (v && v.price !== null && v.price !== undefined && v.price !== '' && !isNaN(Number(v.price))) return Number(v.price);
+    return Number(p.price) || 0;
+  }
+  function itemLabel(it) {
+    return esc(it.name) + (it.size ? ' — ' + esc(it.size) : '') + (it.color ? ' (' + esc(it.color) + ')' : '');
   }
   function setQty(id, qty) {
     if (qty <= 0) { delete state.cart[id]; delete state.editing[id]; } else { state.cart[id] = qty; }
@@ -286,7 +304,8 @@
       var k = parseKey(key);
       var p = productById(k.id);
       if (!p || !(state.cart[key] > 0)) return null;
-      return { p: p, qty: state.cart[key], color: k.color, total: state.cart[key] * p.price };
+      var unit = priceOf(p, k.variant);
+      return { p: p, qty: state.cart[key], color: k.color, variant: k.variant, price: unit, total: state.cart[key] * unit };
     }).filter(Boolean);
   }
   function catLabel(v) {
@@ -517,13 +536,19 @@
     if (colors.length && (!state.selColor[p.id] || colors.indexOf(state.selColor[p.id]) < 0)) {
       state.selColor[p.id] = colors[0];
     }
-    var key = ckey(p.id, colors.length ? state.selColor[p.id] : null);
+    var variants = variantsOf(p);
+    if (variants.length && (!state.selVariant[p.id] || !variantOf(p, state.selVariant[p.id]))) {
+      state.selVariant[p.id] = variants[0].name;
+    }
+    var vName = variants.length ? state.selVariant[p.id] : null;
+    var unitPrice = priceOf(p, vName);
+    var key = ckey(p.id, colors.length ? state.selColor[p.id] : null, vName);
     var qty = state.cart[key] || 0;
     var card = document.createElement('article');
     card.className = 'card';
     var imgHtml = p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '';
-    var priceHtml = egp(p.price) + ' <span>/ ' + esc(p.unit) + '</span>';
-    if (p.old_price && Number(p.old_price) > Number(p.price)) {
+    var priceHtml = egp(unitPrice) + ' <span>/ ' + esc(p.unit) + '</span>';
+    if (!variants.length && p.old_price && Number(p.old_price) > Number(p.price)) {
       priceHtml = '<s class="old-price">' + egp(p.old_price) + '</s> ' + priceHtml +
         ' <span class="offer-badge">خصم ' + Math.round((1 - p.price / p.old_price) * 100) + '%</span>';
     }
@@ -532,6 +557,7 @@
       '<div class="info">' +
         '<h3>' + esc(p.name) + '</h3>' +
         '<p class="price">' + priceHtml + '</p>' +
+        (variants.length ? '<div class="color-chips size-chips"></div>' : '') +
         (colors.length ? '<div class="color-chips"></div>' : '') +
         '<div class="row"></div>' +
       '</div>';
@@ -539,8 +565,19 @@
     if (thumbImg) {
       thumbImg.addEventListener('click', function () { openLightbox(p.img, p.name); });
     }
+    if (variants.length) {
+      var sizeBox = card.querySelector('.size-chips');
+      variants.forEach(function (v) {
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'color-chip' + (state.selVariant[p.id] === v.name ? ' active' : '');
+        sb.textContent = v.name;
+        sb.addEventListener('click', function () { state.selVariant[p.id] = v.name; renderGrid(); });
+        sizeBox.appendChild(sb);
+      });
+    }
     if (colors.length) {
-      var chipBox = card.querySelector('.color-chips');
+      var chipBox = card.querySelectorAll('.color-chips')[(variants.length ? 1 : 0)];
       colors.forEach(function (c) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -619,7 +656,7 @@
     var fl = $('filters'); if (fl) fl.hidden = !!q;
     var shown = state.products.filter(function (p) {
       if (!p.in_stock) return false;
-      if (q) return norm(p.name).indexOf(q) >= 0;
+      if (q) return norm(p.name).indexOf(q) >= 0 || variantsOf(p).some(function (v) { return norm(v.name).indexOf(q) >= 0; });
       if (state.cat === 'all') return true;
       if (state.cat.indexOf('s:') === 0) return p.category_id === state.cat.slice(2);
       if (state.cat.indexOf('p:') === 0) {
@@ -662,28 +699,45 @@
     var total = 0;
     ls.forEach(function (l, idx) {
       total += l.total;
-      var key = ckey(l.p.id, l.color);
+      var key = ckey(l.p.id, l.color, l.variant);
       var li = document.createElement('li');
       li.className = 'line';
       var colors = (l.p.colors || []).filter(Boolean);
+      var lvars = variantsOf(l.p);
+      var sizeHtml = lvars.length
+        ? '<select class="l-size-sel">' + lvars.map(function (v) { return '<option' + (v.name === l.variant ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select>'
+        : '';
       var colorHtml = colors.length
         ? '<select class="l-color-sel">' + colors.map(function (c) { return '<option' + (c === l.color ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
         : '';
       li.innerHTML =
         '<div class="line-top"><span class="l-num">' + (idx + 1) + '</span><span class="l-name">' + esc(l.p.name) + '</span>' +
         '<button type="button" class="l-del" aria-label="احذف">✕</button></div>' +
-        '<div class="line-mid">' + colorHtml + '<span class="l-unit">' + egp(l.p.price) + ' / ' + esc(l.p.unit) + '</span></div>' +
+        '<div class="line-mid">' + sizeHtml + colorHtml + '<span class="l-unit">' + egp(l.price) + ' / ' + esc(l.p.unit) + '</span></div>' +
         '<div class="line-bot"><span class="l-step"></span><strong>' + egp(l.total) + '</strong></div>';
       li.querySelector('.l-step').appendChild(stepper(key, l.qty));
       li.querySelector('.l-del').addEventListener('click', function () { setQty(key, 0); });
       var sel = li.querySelector('.l-color-sel');
       if (sel) {
         sel.addEventListener('change', function () {
-          var newKey = ckey(l.p.id, sel.value);
+          var newKey = ckey(l.p.id, sel.value, l.variant);
           var qty = state.cart[key] || 0;
           delete state.cart[key];
           state.cart[newKey] = (state.cart[newKey] || 0) + qty;
           state.selColor[l.p.id] = sel.value;
+          save('dw-cart', state.cart);
+          renderGrid();
+          renderCart();
+        });
+      }
+      var sizeSel = li.querySelector('.l-size-sel');
+      if (sizeSel) {
+        sizeSel.addEventListener('change', function () {
+          var newKey = ckey(l.p.id, l.color, sizeSel.value);
+          var qty2 = state.cart[key] || 0;
+          delete state.cart[key];
+          state.cart[newKey] = (state.cart[newKey] || 0) + qty2;
+          state.selVariant[l.p.id] = sizeSel.value;
           save('dw-cart', state.cart);
           renderGrid();
           renderCart();
@@ -750,7 +804,7 @@
       address: address,
       notes: $('f-notes').value.trim(),
       items: ls.map(function (l) {
-        return { name: l.p.name, qty: l.qty, unit: l.p.unit, price: l.p.price, total: l.total, color: l.color || null };
+        return { name: l.p.name, qty: l.qty, unit: l.p.unit, price: l.price, total: l.total, color: l.color || null, size: l.variant || null };
       }),
       total: ls.reduce(function (s, l) { return s + l.total; }, 0)
     };
@@ -871,7 +925,7 @@
           card.className = 'order-card' + (o.status === 'done' ? ' done' : '') + (o.status === 'cancelled' ? ' cancelled' : '');
           var when = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
           var items = (o.items || []).map(function (it) {
-            return '<li>' + esc(it.name) + (it.color ? ' (' + esc(it.color) + ')' : '') + ' — ' + it.qty + ' ' + esc(it.unit || '') + ' × ' + egp(it.price) + '</li>';
+            return '<li>' + itemLabel(it) + ' — ' + it.qty + ' ' + esc(it.unit || '') + ' × ' + egp(it.price) + '</li>';
           }).join('');
           card.innerHTML =
             '<div class="order-top"><strong>' + esc(o.customer_name) + '</strong>' +
@@ -917,7 +971,7 @@
           row.className = 'product-row' + (p.in_stock ? '' : ' out');
           row.innerHTML =
             '<div class="product-main"><strong>' + esc(p.name) + '</strong>' +
-            '<span>' + egp(p.price) + ' / ' + esc(p.unit) + ' — ' + esc(catLabel(p.category_id)) + '</span></div>' +
+            '<span>' + egp(p.price) + ' / ' + esc(p.unit) + ' — ' + esc(catLabel(p.category_id)) + (variantsOf(p).length ? ' — ' + variantsOf(p).length + ' مقاس' : '') + '</span></div>' +
             '<label class="check small"><input type="checkbox" ' + (p.in_stock ? 'checked' : '') + '> متاح</label>' +
             '<button type="button" class="btn ghost small edit">تعديل</button>' +
             '<button type="button" class="btn ghost small danger del">حذف</button>';
@@ -951,6 +1005,21 @@
       sel.appendChild(o);
     });
   }
+  function arDigits(t) {
+    return String(t || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  }
+  function parseVariants(txt) {
+    return String(txt || '').split('\n').map(function (line) {
+      var s2 = arDigits(line).trim();
+      if (!s2) return null;
+      var i = s2.lastIndexOf('|');
+      var name, price;
+      if (i >= 0) { name = s2.slice(0, i).trim(); price = s2.slice(i + 1).replace(/[^0-9.]/g, ''); }
+      else { name = s2; price = ''; }
+      if (!name) return null;
+      return { name: name, price: price === '' ? null : Number(price) };
+    }).filter(Boolean);
+  }
   function openProductForm(p) {
     $('product-form').hidden = false;
     $('product-form-title').textContent = p ? 'تعديل منتج' : 'منتج جديد';
@@ -963,6 +1032,7 @@
     $('p-img').value = p && p.img ? p.img : '';
     $('p-stock').checked = p ? !!p.in_stock : true;
     $('p-colors').value = p && p.colors ? p.colors.join('، ') : '';
+    $('p-variants').value = variantsOf(p).map(function (v) { return v.name + ' | ' + (v.price === null || v.price === undefined ? '' : v.price); }).join('\n');
     $('p-offer').checked = !!(p && p.is_offer);
     $('p-oldprice').value = p && p.old_price ? p.old_price : '';
     $('p-name').focus();
@@ -977,6 +1047,7 @@
       img: $('p-img').value || null,
       in_stock: $('p-stock').checked,
       colors: $('p-colors').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean),
+      variants: parseVariants($('p-variants') ? $('p-variants').value : ''),
       is_offer: $('p-offer').checked,
       old_price: Number($('p-oldprice').value) || null
     };
@@ -1467,7 +1538,7 @@
           card.className = 'order-card' + (o.status === 'cancelled' ? ' cancelled' : (o.status === 'done' ? ' done' : ''));
           var when = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
           var items = (o.items || []).map(function (it) {
-            return '<li>' + esc(it.name) + (it.color ? ' (' + esc(it.color) + ')' : '') + ' — ' + it.qty + ' ' + esc(it.unit || '') + ' × ' + egp(it.price) + '</li>';
+            return '<li>' + itemLabel(it) + ' — ' + it.qty + ' ' + esc(it.unit || '') + ' × ' + egp(it.price) + '</li>';
           }).join('');
           card.innerHTML =
             '<div class="order-top"><strong>طلب ' + String(o.id).slice(0, 8) + '</strong>' +
