@@ -27,7 +27,7 @@
     'photo-hinge-zamalek.jpg',
   ];
 
-  var BUILD = 'dw-v52';
+  var BUILD = 'dw-v53';
 
   var fmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
   function egp(n) { return fmt.format(n) + ' ج'; }
@@ -1010,11 +1010,11 @@
   }
   function parseVariants(txt) {
     return String(txt || '').split('\n').map(function (line) {
-      var s2 = arDigits(line).trim();
+      var s2 = String(line).trim();
       if (!s2) return null;
       var i = s2.lastIndexOf('|');
       var name, price;
-      if (i >= 0) { name = s2.slice(0, i).trim(); price = s2.slice(i + 1).replace(/[^0-9.]/g, ''); }
+      if (i >= 0) { name = s2.slice(0, i).trim(); price = arDigits(s2.slice(i + 1)).replace(/[^0-9.]/g, ''); }
       else { name = s2; price = ''; }
       if (!name) return null;
       return { name: name, price: price === '' ? null : Number(price) };
